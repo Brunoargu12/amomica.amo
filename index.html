@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Vem Aqui — Surpresa</title>
+  <style>
+    :root{--gold:#d4af37}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    .page{display:none;height:100%;width:100%;position:fixed;inset:0;justify-content:center;align-items:center;color:white}
+    .show{display:flex}
+
+    /* Página 1 — Tela de estrelas e charada */
+    .p1{background:#000;overflow:hidden;flex-direction:column}
+    .stars{position:absolute;inset:0;pointer-events:none}
+    .center{z-index:5;text-align:center}
+    .riddle{background:rgba(255,255,255,0.04);padding:18px;border-radius:10px;margin-bottom:14px}
+    input.rinput{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:transparent;color:white;width:220px}
+    button.vem{margin-top:10px;padding:12px 22px;border-radius:999px;border:none;background:linear-gradient(90deg,#ff4d6d,#ff8fb2);font-weight:700;cursor:pointer}
+
+    /* Página 2 */
+    .p2{background:#111;background-size:cover;background-position:center;flex-direction:column}
+    .drag-area{position:relative;width:100%;height:70%;display:flex;align-items:flex-end;justify-content:center}
+    .track{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:80%;height:12px;background:rgba(255,255,255,0.04);border-radius:999px}
+    .arrow{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;font-size:28px}
+    .heart-target{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,0,80,0.08);font-size:48px}
+    .photo1{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:120px;height:120px;border-radius:12px;object-fit:cover;touch-action:none;cursor:grab}
+
+    /* after success */
+    .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;backdrop-filter:blur(2px)}
+    .explosion{font-size:28px;margin-bottom:10px}
+    .result-photos{display:flex;gap:12px;align-items:center}
+    .result-photos img{width:140px;height:140px;object-fit:cover;border-radius:12px}
+    .teamo{font-family:serif;font-size:28px;margin-top:12px}
+    .secret-heart{margin-top:18px;width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none}
+    .blink{animation:blink 1s infinite}
+    @keyframes blink{0%{box-shadow:0 0 0 0 rgba(255,240,0,0.6)}50%{box-shadow:0 0 18px 6px rgba(255,240,0,0.3)}100%{box-shadow:0 0 0 0 rgba(255,240,0,0)}}
+
+    /* responsivo */
+    @media(max-width:520px){.track{width:92%}.heart-target{width:96px;height:96px}}
+  </style>
+</head>
+<body>
+
+  <!-- PÁGINA 1 -->
+  <div id="page1" class="page p1 show">
+    <div class="stars" id="stars"></div>
+    <div class="center">
+      <div style="font-size:28px;margin-bottom:10px">✨✨</div>
+      <div class="riddle">
+        <div style="margin-bottom:8px;font-weight:600">Resolva a charada :</div>
+        <div style="font-size:14px;margin-bottom:8px">o que tem cheiro de maçã, cabelo cor de vinho e é a mulher mais linda que eu já vi ?</div>
+        <input id="answer" class="rinput" placeholder="digite a resposta" autocomplete="off" />
+        <div>
+          <button id="checkBtn" class="vem">Vem aqui</button>
+        </div>
+      </div>
+      <div style="font-size:12px;opacity:0.7">Dica: é o amor ❤️</div>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2 -->
+  <div id="page2" class="page p2" style="display:none;background-image:url('fundo1.jpg')">
+    <div style="position:absolute;top:18px;left:18px;z-index:10"> <button id="back" style="padding:8px 12px;border-radius:8px;border:none;">Voltar</button></div>
+    <div class="drag-area">
+      <div class="track"></div>
+      <div class="arrow">⬆️<br><small>Arraste</small></div>
+      <div id="heartTarget" class="heart-target">❤️</div>
+      <img id="dragPhoto" class="photo1" src="foto1.jpg" alt="arraste" crossorigin="anonymous">
+    </div>
+    <!-- AUDIO (será reproduzido após interação) -->
+    <audio id="audio" loop preload="auto">
+      <source src="audio.mp3" type="audio/mpeg">
+      Seu navegador não suporta áudio.
+    </audio>
+  </div>
+
+  <!-- OVERLAY RESULTADO -->
+  <div id="overlay" class="overlay" style="display:none;z-index:40">
+    <div class="explosion" id="explosion">💖 💘 💕 💞 💗 💝</div>
+    <div class="result-photos">
+      <img src="foto2.jpg" id="p2" alt="foto2">
+      <img src="foto1.jpg" id="p1" alt="foto1">
+    </div>
+    <div class="teamo">TE AMO RAIO DE SOL</div>
+    <div id="secretHeart" class="secret-heart blink" style="background:gold;color:#000">💛</div>
+  </div>
+
+  <!-- Mensagem secreta modal simples -->
+  <div id="secretMsg" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60">
+    <div style="background:#111;padding:22px;border-radius:12px;color:white;max-width:320px;text-align:center">
+      <div style="font-size:16px;margin-bottom:12px">Você foi a melhor coisa que me aconteceu</div>
+      <button id="closeSecret" style="padding:8px 12px;border-radius:8px;border:none;">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    // Gera estrelas aleatórias no fundo
+    (function makeStars(){
+      const s = document.getElementById('stars');
+      for(let i=0;i<40;i++){
+        const span = document.createElement('div');
+        const size = Math.random()*6+6;
+        span.textContent = '⭐';
+        span.style.position='absolute';
+        span.style.left=(Math.random()*100)+'%';
+        span.style.top=(Math.random()*100)+'%';
+        span.style.fontSize=size+'px';
+        span.style.opacity = (Math.random()*0.6+0.4).toString();
+        s.appendChild(span);
+      }
+    })();
+
+    // Aceita respostas: micaela, mais mais, amor (case-insensitive, spaces tolerated)
+    const valid = ['micaela','mais mais','mais','amor'];
+    const checkBtn = document.getElementById('checkBtn');
+    const answer = document.getElementById('answer');
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const audio = document.getElementById('audio');
+
+    checkBtn.addEventListener('click', ()=>{
+      const v = (answer.value||'').trim().toLowerCase();
+      if(valid.includes(v)){
+        page1.classList.remove('show'); page1.style.display='none';
+        page2.classList.add('show'); page2.style.display='flex';
+        audio.play().catch(()=>{});
+      } else {
+        answer.style.animation='shake .3s';
+        setTimeout(()=>answer.style.animation='none',350);
+      }
+    });
+
+    document.getElementById('back').addEventListener('click', ()=>{
+      page2.classList.remove('show'); page2.style.display='none';
+      page1.classList.add('show'); page1.style.display='flex';
+      audio.pause(); audio.currentTime=0;
+    });
+
+    // Drag logic simplified
+    const drag = document.getElementById('dragPhoto');
+    const target = document.getElementById('heartTarget');
+    const overlay = document.getElementById('overlay');
+    let dragging=false, offsetX=0, offsetY=0;
+
+    function getRect(el){return el.getBoundingClientRect();}
+
+    drag.addEventListener('pointerdown', (e)=>{
+      dragging=true; drag.setPointerCapture(e.pointerId);
+      const r=getRect(drag);
+      offsetX = e.clientX - r.left; offsetY = e.clientY - r.top;
+      drag.style.cursor='grabbing';
+    });
+
+    window.addEventListener('pointermove',(e)=>{
+      if(!dragging) return;
+      const area = document.querySelector('.drag-area').getBoundingClientRect();
+      let x = e.clientX - area.left - offsetX;
+      x = Math.max(0, Math.min(x, area.width - drag.offsetWidth));
+      drag.style.left = (area.left + x + drag.offsetWidth/2 - window.innerWidth/2 + 50) + 'px';
+      const topPct = 1 - (x / (area.width - drag.offsetWidth));
+      drag.style.bottom = (20 + (topPct* (area.height*0.6))) + 'px';
+
+      const dRect = getRect(drag), tRect = getRect(target);
+      const coll = !(dRect.right < tRect.left || dRect.left > tRect.right || dRect.bottom < tRect.top || dRect.top > tRect.bottom);
+      if(coll){
+        endSuccess();
+        dragging=false;
+      }
+    });
+
+    window.addEventListener('pointerup',(e)=>{
+      if(dragging){dragging=false; drag.style.cursor='grab';
+        drag.style.transition='all 350ms ease';
+        drag.style.bottom='20px'; drag.style.left='50%'; drag.style.transform='translateX(-50%)';
+        setTimeout(()=>drag.style.transition='none',360);
+      }
+    });
+
+    function endSuccess(){
+      overlay.style.display='flex';
+      const ex = document.getElementById('explosion');
+      ex.textContent = '💖 💘 💕 💞 💗 💝 💓 💕';
+      setTimeout(()=>{
+        document.getElementById('secretHeart').style.display='flex';
+      },300);
+    }
+
+    document.getElementById('secretHeart').addEventListener('click', ()=>{
+      document.getElementById('secretMsg').style.display='flex';
+    });
+    document.getElementById('closeSecret').addEventListener('click', ()=>{
+      document.getElementById('secretMsg').style.display='none';
+    });
+
+    window.addEventListener('load', ()=>{
+      drag.style.left='50%'; drag.style.transform='translateX(-50%)';
+    });
+
+    document.addEventListener('touchmove', function(e){if(dragging) e.preventDefault();}, {passive:false});
+
+  </script>
+</body>
+</html>
